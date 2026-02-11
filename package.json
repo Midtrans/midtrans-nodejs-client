@@ -24,7 +24,7 @@
   "author": "rizda.prasetya@midtrans.com",
   "license": "MIT",
   "dependencies": {
-    "axios": "^1.9.0",
+    "axios": "^1.13.5",
     "lodash": "^4.17.21"
   },
   "devDependencies": {
