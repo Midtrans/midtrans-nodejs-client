@@ -1,5 +1,6 @@
 'use strict';
 
+const assert = require('assert');
 const expect = require('chai').expect;
 const HttpClient = require('./../lib/httpClient');
 const cons = require('./sharedConstants');
@@ -65,14 +66,22 @@ describe('httpClient.js',()=> {
     })
   })
   
-  it('able to throw fail to parse string as json exception',()=>{
-    let httpClient = new HttpClient();
-    return httpClient.request('post',cons.serverKey,cons.SNAP_SANDBOX_BASE_URL+'/transactions','not json')
-    .then((res)=>{})
-    .catch((e)=>{
-      expect(e.message).to.includes('fail to parse');
-    })
-  })
+  for (const [method, param] of [['post', 'body'], ['get', 'query']]) {
+    it(`rejects invalid ${param} JSON without sending a request`, async () => {
+      const httpClient = new HttpClient();
+      let calls = 0;
+      httpClient.http_client = () => {
+        calls++;
+        return Promise.resolve({data: {}});
+      };
+
+      await assert.rejects(
+        httpClient.request(method, 'test-key', 'https://example.test', 'not json'),
+        {name: 'MidtransError', message: new RegExp(`fail to parse '${param} parameters'`)}
+      );
+      expect(calls).to.equal(0);
+    });
+  }
 
   // comment out flaky test
   // it('able to throw connection failure exception',()=>{
